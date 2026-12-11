@@ -276,9 +276,9 @@ pending. Per-lesson recording during Phase 3 uses `--lesson` with `--lesson-stat
 The skill lives in its own folder and the library lives outside it, so an update is safe:
 
 ```
-npx skills add <owner>/autonomous-course-learner --all -g
+npx skills add nyaabaaugustine-hue/cyber_autonomous-course-learner --all -g
 ```
 
 That replaces the skill files only. Acquired knowledge stays in `~/AI-Knowledge-Library`. Before you
-change the skill itself, read `README.md` ("Updating") and keep the frontmatter `name` equal to the
+change the skill itself, read `README.md` ("Install") and keep the frontmatter `name` equal to the
 folder name.

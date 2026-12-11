@@ -27,6 +27,7 @@ autonomous-course-learner/
   TESTS.md                     # smoke tests for the scripts
   CHANGELOG.md                 # what changed between versions
   .gitignore
+  .gitattributes
   tests/
     scripts.test.js            # automated tests for the three scripts (node --test)
   references/
@@ -51,14 +52,25 @@ autonomous-course-learner/
 
 ## Install
 
-Universal install, once the repository is on GitHub under your account:
+The skill is the `autonomous-course-learner/` folder inside this repository
+(`https://github.com/nyaabaaugustine-hue/cyber_autonomous-course-learner`).
+
+Manual install (works with any agent): clone the repository, then copy the inner skill folder into
+your agent's skills directory, for example `~/.claude/skills/` or `~/.agents/skills/`.
+
+```powershell
+git clone https://github.com/nyaabaaugustine-hue/cyber_autonomous-course-learner.git
+Copy-Item -Recurse .\cyber_autonomous-course-learner\autonomous-course-learner "$env:USERPROFILE\.claude\skills\"
+```
+
+With the `skills` CLI, if your agent supports it:
 
 ```
-npx skills add <your-github-username>/autonomous-course-learner --all -g
+npx skills add nyaabaaugustine-hue/cyber_autonomous-course-learner --all -g
 ```
 
-Without a published repository, copy this folder into your agent's skills directory, for example
-`~/.claude/skills/autonomous-course-learner` or `~/.agents/skills/autonomous-course-learner`.
+To update later, run `git pull` in the clone and copy the folder again. The knowledge library lives
+outside the skill folder, so it is not touched.
 
 ## Browser dependency
 
