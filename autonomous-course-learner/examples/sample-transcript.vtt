@@ -1,0 +1,46 @@
+WEBVTT
+Kind: captions
+Language: en
+
+NOTE
+Sample material written for this repository (MIT, same licence as the skill).
+It imitates a short lesson with captions, for testing transcript cleaning and note writing.
+It is not from any real course.
+
+1
+00:00:00.000 --> 00:00:06.400
+Welcome to this short lesson on filtering a report.
+
+2
+00:00:06.400 --> 00:00:13.200
+A filter removes rows before the chart is drawn, so the totals change.
+
+3
+00:00:13.200 --> 00:00:20.000
+A highlight, by contrast, keeps every row and only dims what does not match.
+
+4
+00:00:20.000 --> 00:00:27.500
+Open the Insert menu, then choose Filter control, then choose the field you want to filter on.
+
+5
+00:00:27.500 --> 00:00:34.000
+Name the control so the reader knows what it does. "Region" is better than "Filter 1".
+
+6
+00:00:34.000 --> 00:00:41.800
+Common mistake: putting a filter on the chart instead of the page. The chart filter only affects
+that one chart, so the scorecards above it still show every region.
+
+7
+00:00:41.800 --> 00:00:49.000
+The fix is to put the control on the page and set the filter scope to the whole page.
+
+8
+00:00:49.000 --> 00:00:56.000
+Remember the rule: a filter changes the data, a highlight only changes the colour.
+
+9
+00:00:56.000 --> 00:01:04.000
+In the exercise, add a Region filter that affects three charts on one page, then check that the
+total row matches the sum of the visible regions.
