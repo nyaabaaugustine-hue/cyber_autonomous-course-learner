@@ -69,7 +69,7 @@ The repository must be published first (see "Publishing your own copy"). Replace
 `your-github-username` with the account that holds it:
 
 ```
-npx skills add your-github-username/autonomous-course-learner --all -g
+npx skills add nyaabaaugustine-hue/cyber_autonomous-course-learner --all -g
 ```
 
 `--all -g` installs every skill in the repository for all detected agents, globally. Without a
@@ -86,15 +86,15 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 From a published repository:
 
 ```powershell
-iwr -useb https://raw.githubusercontent.com/your-github-username/autonomous-course-learner/main/install.ps1 -OutFile install.ps1
-powershell -ExecutionPolicy Bypass -File .\install.ps1 -Repo your-github-username/autonomous-course-learner
+iwr -useb https://raw.githubusercontent.com/nyaabaaugustine-hue/cyber_autonomous-course-learner/main/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -Repo nyaabaaugustine-hue/cyber_autonomous-course-learner
 ```
 
 ### Linux and macOS
 
 ```bash
 bash install.sh
-ACL_REPO=your-github-username/autonomous-course-learner bash install.sh   # from GitHub
+ACL_REPO=nyaabaaugustine-hue/cyber_autonomous-course-learner bash install.sh   # from GitHub
 ```
 
 ### Manual copy
@@ -176,7 +176,7 @@ summary, procedures, and a new row in `MASTER-LEARNING-INDEX.md`. A full worked 
 ## Updating
 
 ```
-npx skills add your-github-username/autonomous-course-learner --all -g
+npx skills add nyaabaaugustine-hue/cyber_autonomous-course-learner --all -g
 ```
 
 or re-run `install.ps1` / `install.sh`. Only the skill folder is replaced. `~/AI-Knowledge-Library`
