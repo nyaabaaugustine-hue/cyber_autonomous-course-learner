@@ -4,7 +4,7 @@ description: Takes an online course from start to finish with a browser and save
 license: MIT
 compatibility: Needs browser automation (Playwright recommended, Playwright MCP or any equivalent), network access, and filesystem write access to a knowledge library folder outside the skill install directory. Audio transcription is optional (Whisper or faster-whisper).
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   spec: "Agent Skills 1.0"
   library-default: "~/AI-Knowledge-Library"
 ---
@@ -23,6 +23,17 @@ lessons one by one, then synthesize and index**. You save progress after every l
 - It does not download, crack or redistribute paid content.
 - It does not report a lesson as learned because playback started, or a course as complete when it
   is not.
+
+## Where commands run
+
+Every `scripts/...` path in this skill is relative to the **skill directory** (the folder that holds
+this `SKILL.md`), not to the project you are working in. Run the commands from that folder, or give
+the absolute path (`node <skill-dir>/scripts/update-index.js ...`). If the host cannot run commands
+there, use the manual fallback in the capability table below.
+
+The library folder must be somewhere you are allowed to write. If `~/AI-Knowledge-Library` is
+outside the folders your host lets you write to, ask the user for a folder inside them and pass it
+with `--library` or `ACL_LIBRARY_DIR`.
 
 ## Read these when the phase needs them
 
@@ -76,8 +87,9 @@ in `README.md` under "Browser dependency" instead of guessing.
 
 ## Phase 0 - Check the library first
 
-1. Resolve the library folder. Order: `$ACL_LIBRARY_DIR` if set, else `~/AI-Knowledge-Library`,
-   else a sibling folder of the skill named `AI-Knowledge-Library`.
+1. Resolve the library folder. Order: the `--library` argument, else `$ACL_LIBRARY_DIR` if set, else
+   `~/AI-Knowledge-Library` (`%USERPROFILE%\AI-Knowledge-Library` on Windows). The scripts use the same
+   order. Never put the library inside the skill folder or the skills directory.
 2. Read `MASTER-LEARNING-INDEX.md` when it exists.
 3. If a course on the same subject, tool or provider is already there, read its
    `key-concepts.md` and `everything-learned.md` first. Then:
@@ -118,7 +130,9 @@ in the same batch as the notes write.
 2. Collect for each item: module, lesson title, URL, order, duration, lock state, and whether it is
    a video, reading, quiz or lab.
 3. Record the map in `progress.json` (see `references/knowledge-management.md` for the schema) and
-   list it in the course `everything-learned.md` skeleton.
+   list it in the course `everything-learned.md` skeleton. Give every item an `id` of the form
+   `<NN>-<lesson-slug>`; the same id names its note file and is what you pass to
+   `update-index.js --lesson`. Items with no lesson entry yet are counted as `pending`.
 4. Note obscured items: "locked until quiz", "requires paid tier", "not published yet". These are
    `inaccessible`, not failed.
 5. If the total is large (over 40 lessons), propose a module-by-module plan and process the first
@@ -134,8 +148,8 @@ Loop over lessons in order. For each lesson, use this inner sequence.
    `references/video-understanding.md`):
    1. Course-provided transcript or downloadable notes.
    2. Platform captions (CC menu, VTT track, or transcript panel).
-   3. Authorised audio transcription with Whisper or faster-whisper, when the platform's terms and
-      the user's rights allow it.
+   3. Audio transcription with Whisper or faster-whisper, only when the platform itself offers the
+      audio or a download to the user and its terms allow it. Otherwise skip this step.
    4. Permitted visual analysis: screenshots of slides, code and demonstrations, read with vision.
    Always combine at least two sources when possible: spoken content explains *why*, the screen
    shows *what*.
@@ -153,8 +167,19 @@ Loop over lessons in order. For each lesson, use this inner sequence.
    - The steps of any procedure are complete enough to repeat.
    - Every concept you wrote is traceable to the lesson, not invented.
    Otherwise mark it `partial` and write what is missing.
-7. **Save.** Write `courses/<slug>/lesson-notes/<NN>-<slug>.md`, update `progress.json`, append new
-   terms and procedures to the course files. Then move to the next lesson.
+7. **Save.** Write `courses/<slug>/lesson-notes/<NN>-<slug>.md`, record the lesson, append new
+   terms and procedures to the course files. Then move to the next lesson. Recording needs an
+   explicit status; there is no default:
+
+   ```
+   node scripts/update-index.js --course-dir "<library>/courses/<slug>" \
+     --lesson "03-connecting-data-sources" --lesson-status processed \
+     --note-file lesson-notes/03-connecting-data-sources.md --sources captions,screenshot
+   ```
+
+   Use `--lesson-status partial --missing "what is missing"` or
+   `--lesson-status inaccessible --reason "why"` for the other outcomes. In lesson mode `--status`
+   is rejected, because it is the course-level flag.
 
 If a lesson fails (player error, network drop, session timeout, missing captions), retry once,
 record the reason in `progress.json`, set the lesson `inaccessible`, and continue. Do not stall the
@@ -199,8 +224,9 @@ node scripts/update-index.js --course-dir "<library>/courses/<slug>" \
 ```
 
 `update-index.js` replaces only that course's row and keeps every other course untouched. It also
-writes `metadata.json`. Use `--lesson` and `--status` per lesson during Phase 3 to keep the record
-current if you prefer the script over hand edits.
+rewrites the counts in `metadata.json`. It refuses `--status complete` unless every lesson is
+`processed`; use `--status partial` when any lesson is partial, inaccessible, not completed or
+pending. Per-lesson recording during Phase 3 uses `--lesson` with `--lesson-status` (see step 7).
 4. Final answer to the user: 5-10 lines. Course, lessons processed / total / inaccessible, where the
    files are, the top capabilities acquired, and the gaps. Never claim full completion when lessons
    were inaccessible.
@@ -233,8 +259,8 @@ current if you prefer the script over hand edits.
 | --- | --- |
 | Player stuck, spinner over 30 s | Reload once, re-check the URL, then mark `inaccessible` with the reason |
 | Session expired | Ask the user to log in again in the shared browser, then resume from `progress.json` |
-| Captions missing | Try the transcript panel, then the platform API endpoint if allowed, then transcription, then `partial` |
-| Selectors changed | Re-inspect the page and update your own notes; do not edit files that belong to the site |
+| Captions missing | Try the transcript panel, then any transcript or download the page itself offers, then permitted audio transcription, then `partial` |
+| Selectors changed | Re-inspect the page, adapt your selectors, and note in `progress.json` that the site layout changed |
 | Browser tool lost mid-lesson | Re-detect the backend, reopen the lesson URL, resume from the last completed timestamp |
 | Course list changed | Re-map Phase 2 and merge, do not lose processed lessons |
 

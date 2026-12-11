@@ -22,21 +22,31 @@ autonomous-course-learner/
   SKILL.md                     # the skill: frontmatter + the five phases
   README.md                    # this file
   LICENSE                      # MIT
+  install.ps1                  # Windows: install Playwright and Chromium outside the skill folder
+  install.sh                   # Linux/macOS: same
+  TESTS.md                     # smoke tests for the scripts
+  CHANGELOG.md                 # what changed between versions
+  .gitignore
+  tests/
+    scripts.test.js            # automated tests for the three scripts (node --test)
   references/
     browser-automation.md      # backends, sessions, selectors, recovery
     video-understanding.md     # transcript, captions, Whisper, screenshots
     learning-methodology.md    # how to write notes worth keeping
     knowledge-management.md    # library layout, index format, progress schema
   templates/
-    lesson-notes.md            # 16 sections per lesson
+    lesson-notes.md            # 14 sections per lesson
     course-summary.md
     completion-report.md       # honest counts: processed / inaccessible / not completed
   scripts/
+    _common.js                 # shared helpers: args, ~ expansion, slugs, library path, safe JSON
     browser-diagnostics.js     # what browser tooling exists, plus a page probe
     initialize-library.js      # create or extend a course folder, never overwrite
     update-index.js            # record a lesson, or upsert the course index row
   examples/
     example-course-assignment.md
+    sample-lesson-note.md      # a filled-in lesson note
+    sample-transcript.vtt      # a sample caption file for practising the cleaning steps
 ```
 
 ## Install
@@ -50,23 +60,32 @@ npx skills add <your-github-username>/autonomous-course-learner --all -g
 Without a published repository, copy this folder into your agent's skills directory, for example
 `~/.claude/skills/autonomous-course-learner` or `~/.agents/skills/autonomous-course-learner`.
 
-Install the browser dependency (Playwright and a Chromium build):
+## Browser dependency
+
+Requires Node.js 18 or newer. Run the installer from this folder; it puts Playwright and a Chromium
+build in `~/.autonomous-course-learner/tools` (on Windows `%USERPROFILE%\.autonomous-course-learner\tools`),
+so the skill folder stays clean and can be replaced by an update.
 
 PowerShell:
 
 ```powershell
-iwr -useb https://raw.githubusercontent.com/<your-github-username>/autonomous-course-learner/main/install.ps1 -OutFile install.ps1
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 Linux or macOS:
 
 ```bash
-bash install.sh
+bash install.sh              # add --with-deps on Linux to install system libraries (needs sudo)
 ```
 
-The scripts put Playwright in `~/.autonomous-course-learner/tools` so the skill folder stays clean
-and can be replaced by an update.
+Then check it:
+
+```
+node scripts/browser-diagnostics.js
+```
+
+Set `ACL_PLAYWRIGHT_DIR` to a `node_modules` folder if Playwright lives somewhere else. If the host
+agent already has a browser tool (for example Playwright MCP), you can skip this step.
 
 ## Use
 
@@ -96,7 +115,26 @@ The library lives outside the skill folder:
   courses/<course-slug>/...
 ```
 
-Set `ACL_LIBRARY_DIR` to use a different place. Updating or deleting the skill never touches it.
+Set `ACL_LIBRARY_DIR` (or pass `--library`) to use a different place. Resolution order, everywhere:
+`--library`, then `ACL_LIBRARY_DIR`, then `~/AI-Knowledge-Library` (`%USERPROFILE%\AI-Knowledge-Library`
+on Windows). Updating or deleting the skill never touches it.
+
+The library must be in a folder your agent is allowed to write to. If your agent can only write to
+certain folders, point the library at one of them, for example in PowerShell:
+
+```powershell
+$env:ACL_LIBRARY_DIR = "C:\Users\<you>\Documents\AI-Knowledge-Library"
+```
+
+All `scripts/...` commands are meant to be run from the skill folder (the one containing `SKILL.md`).
+
+## Tests
+
+```
+node --test tests/scripts.test.js
+```
+
+No dependencies are needed. See `TESTS.md` for what is covered and what is not.
 
 ## Licence and responsible use
 

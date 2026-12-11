@@ -14,7 +14,12 @@ Resolution order used by the scripts and by you:
 2. `$ACL_LIBRARY_DIR` (or `%ACL_LIBRARY_DIR%` on Windows).
 3. `~/AI-Knowledge-Library` (`$HOME` or `%USERPROFILE%`).
 
-A library folder is identified by the presence of `MASTER-LEARNING-INDEX.md`.
+A library folder is identified by the presence of `MASTER-LEARNING-INDEX.md`. The same order is used by
+`SKILL.md` and by every script, through `scripts/_common.js`. Never put the library inside the skill
+folder or the skills directory (a sibling folder of the skill is *not* a valid location).
+
+A leading `~` is expanded by the scripts, but Windows shells often do not expand it for you, so on
+Windows prefer `$env:USERPROFILE\AI-Knowledge-Library` or a full path in commands.
 
 If two libraries exist (for example one per project), ask the user which is the master and say which
 path you will use. Never split the same course across two libraries.
@@ -41,7 +46,10 @@ AI-Knowledge-Library/
       assets/                       # optional screenshots, only if the platform allows
 ```
 
-Course slug: lowercase title, letters and digits, hyphens, no stop words (`google-looker-studio`).
+Course slug: lowercase title, letters and digits, hyphens (`google-looker-studio`). A title with no
+Latin letters or digits (for example Arabic or Chinese) gets `course-<8 hex chars>` from a hash of the
+title, so different courses never share a folder; pass `--slug` for a readable name. Two different
+course titles can never share a slug: `initialize-library.js` stops with an error instead.
 Lesson file: two-digit order plus slug from the lesson title.
 
 ## 3. `metadata.json`
@@ -57,11 +65,16 @@ Lesson file: two-digit order plus slug from the lesson title.
   "started_at": "2026-01-12T09:00:00Z",
   "date_processed": null,
   "library_folder": "courses/google-looker-studio",
-  "counts": { "total": 42, "processed": 6, "partial": 1, "inaccessible": 2, "not_completed": 33 },
+  "counts": { "total": 42, "processed": 6, "partial": 1, "inaccessible": 2, "not_completed": 0, "pending": 33, "in_progress": 0 },
   "key_capabilities": [],
+  "history": [],
   "notes": "Module 3 requires the paid tier."
 }
 ```
+
+`counts` is written by `update-index.js`, never by hand. The statuses always add up to `total`:
+lessons that are in the curriculum but have no lesson entry yet are counted as `pending`.
+`history` lists other source URLs seen for the same course title (a newer version of the course).
 
 `status` is one of `in-progress`, `complete`, `partial` (finished the run, some lessons inaccessible),
 `abandoned`.
@@ -75,7 +88,7 @@ Lesson file: two-digit order plus slug from the lesson title.
   "last_lesson": "03-connecting-data-sources",
   "backend": "playwright-mcp",
   "curriculum": [
-    { "order": 1, "module": "Getting started", "title": "Welcome", "url": "https://...", "kind": "video", "duration": "4:12", "locked": false }
+    { "id": "01-welcome", "order": 1, "module": "Getting started", "title": "Welcome", "url": "https://...", "kind": "video", "duration": "4:12", "locked": false }
   ],
   "lessons": {
     "01-welcome": { "status": "processed", "note_file": "lesson-notes/01-welcome.md", "sources": ["captions", "screenshot"], "last_timestamp": "04:05", "updated_at": "..." },
@@ -86,7 +99,9 @@ Lesson file: two-digit order plus slug from the lesson title.
 ```
 
 Lesson status values: `pending`, `in-progress`, `processed`, `partial`, `inaccessible`,
-`not-completed`.
+`not-completed`. `partial` needs a `missing` note and `inaccessible` / `not-completed` need a
+`reason`; `update-index.js` enforces both. The curriculum `id` is the key used in `lessons`, the note
+file name and the `--lesson` argument.
 
 Write this file after every lesson. It is the only thing that makes a resume correct.
 

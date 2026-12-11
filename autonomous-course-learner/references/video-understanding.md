@@ -9,9 +9,9 @@ just the words.
    "Attachments" or "Lesson notes" link. This is usually the cleanest and fully legal source.
 2. **Platform captions.** Turn CC on, read the on-screen cues, or read `textTracks`. Captions keep
    timestamps, which you need for references.
-3. **Authorised audio transcription.** Only when captions are missing, and only when the platform's
-   terms and the user's licence allow it. Use Whisper or faster-whisper on the audio you are
-   entitled to use. Prefer the `base` or `small` model for speed, `medium` for technical terms.
+3. **Audio transcription.** Only when captions are missing, and only when the platform itself offers
+   the audio (or a download button) to the user and its terms allow it. Use Whisper or faster-whisper
+   on that file. Prefer the `base` or `small` model for speed, `medium` for technical terms.
 4. **Visual analysis.** Screenshots of slides, code, dashboards and demonstrations, read with vision.
 
 Use two or more sources where you can. Speech gives intent; the screen gives the exact values.
@@ -32,18 +32,23 @@ Use two or more sources where you can. Speech gives intent; the screen gives the
 
 Steps, when allowed:
 
-1. Find out whether the platform permits download. If not, stop - no workaround.
-2. Download the audio the user is entitled to, into a temporary folder outside the library.
+1. Check that the platform itself offers the audio or a download option to the user and permits its
+   use. If it does not, stop: no workaround, no extracting streams from the player.
+2. Use only the file the platform gives the user, into a temporary folder outside the library.
 3. Transcribe with timestamps:
 
 ```
-faster-whisper --model small --language en audio.mp3
-```
-
-or
-
-```
 whisper audio.mp3 --model small --output_format vtt
+```
+
+or, with the `faster-whisper` Python package (it is a library, not a command):
+
+```python
+from faster_whisper import WhisperModel
+model = WhisperModel("small")
+segments, _ = model.transcribe("audio.mp3", language="en")
+for s in segments:
+    print(f"{s.start:.1f} --> {s.end:.1f}  {s.text.strip()}")
 ```
 
 4. Store the cleaned transcript in a temporary folder, not in the library. The library holds your

@@ -26,8 +26,10 @@ node scripts/browser-diagnostics.js --url <course-url> --screenshot lesson-1.png
 Course sites usually need a login. Options, best first:
 
 1. The host browser is already logged in - just navigate.
-2. Launch with a persistent profile: `chromium.launchPersistentContext(userDataDir)`. Ask the user
-   for the folder, or use a dedicated one, and let the user log in once in the visible window.
+2. Launch with a **dedicated** persistent profile folder (not the user's everyday Chrome profile;
+   recent Chrome versions restrict automation on the default profile and can lock it):
+   `chromium.launchPersistentContext(userDataDir)`. Create a new folder for it, let the user log in
+   once in the visible window, and reuse the folder on later runs.
 3. Storage state file the user provides (`storageState` JSON). Treat it as a secret: never print it,
    never commit it.
 

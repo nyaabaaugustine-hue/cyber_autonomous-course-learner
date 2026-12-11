@@ -40,8 +40,18 @@ node scripts/update-index.js --course-dir ~/AI-Knowledge-Library/courses/google-
   --note-file lesson-notes/01-welcome-to-looker-studio.md --sources captions,screenshot
 ```
 
-6. **Continue.** One lesson at a time, notes saved in the same batch. If the browser dies, reopen the
-   URL from `progress.json` and continue at the first lesson that is not `processed`.
+6. **Continue.** One lesson at a time, notes saved in the same batch. Unfinished lessons are recorded
+   honestly, and the script insists on the reason:
+
+```
+node scripts/update-index.js --course-dir ~/AI-Knowledge-Library/courses/google-looker-studio \
+  --lesson "27-scheduled-delivery" --lesson-status partial --missing "no captions after 12:30"
+node scripts/update-index.js --course-dir ~/AI-Knowledge-Library/courses/google-looker-studio \
+  --lesson "31-advanced-sharing" --lesson-status inaccessible --reason "requires the paid tier"
+```
+
+   If the browser dies, reopen the URL from `progress.json` and continue at the first lesson that is
+   not `processed`.
 
 ## What the agent writes after the course
 

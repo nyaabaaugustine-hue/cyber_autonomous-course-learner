@@ -20,23 +20,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
-
-function parseArgs(argv) {
-  const args = { _: [] };
-  for (let i = 0; i < argv.length; i += 1) {
-    const token = argv[i];
-    if (token.startsWith('--')) {
-      const key = token.slice(2);
-      const next = argv[i + 1];
-      if (next === undefined || next.startsWith('--')) args[key] = true;
-      else {
-        args[key] = next;
-        i += 1;
-      }
-    } else args._.push(token);
-  }
-  return args;
-}
+const { parseArgs, hasValue, resolvePath } = require('./_common');
 
 /** Try to load playwright from the usual places. */
 function loadPlaywright() {
@@ -88,7 +72,7 @@ function chromiumState(playwright) {
   }
 }
 
-function probeMpc() {
+function probeMcp() {
   const hints = [];
   for (const key of Object.keys(process.env)) {
     if (/mcp|playwright/i.test(key)) hints.push(key);
@@ -102,7 +86,7 @@ function probeMpc() {
 async function inspectPage(browser, args, info) {
   const headful = Boolean(args.headful);
   const launchOptions = { headless: !headful };
-  const profile = args.profile && args.profile !== true ? path.resolve(String(args.profile)) : null;
+  const profile = hasValue(args.profile) ? resolvePath(args.profile) : null;
   let context;
   if (profile) {
     fs.mkdirSync(profile, { recursive: true });
@@ -112,6 +96,7 @@ async function inspectPage(browser, args, info) {
     context = await instance.newContext();
     info._instance = instance;
   }
+  info._context = context; // closed in main(), so a persistent profile is released cleanly
 
   const page = context.pages()[0] || (await context.newPage());
   const url = String(args.url);
@@ -129,7 +114,7 @@ async function inspectPage(browser, args, info) {
     const textOf = (el) => (el && (el.innerText || el.textContent || '')).trim().replace(/\s+/g, ' ').slice(0, 80);
     const videos = Array.from(document.querySelectorAll('video'));
     const captionTracks = videos.reduce((sum, v) => sum + (v.textTracks ? v.textTracks.length : 0), 0);
-    const transcriptWords = /transcript|subtitles|captions|show transcript|cc\b/i;
+    const transcriptWords = /transcript|subtitles|captions|\bcc\b/i;
     const buttons = Array.from(document.querySelectorAll('button, a, [role="button"], [role="tab"]'));
     const transcriptControls = buttons
       .filter((el) => transcriptWords.test(textOf(el)) || transcriptWords.test(el.getAttribute('aria-label') || ''))
@@ -168,8 +153,8 @@ async function inspectPage(browser, args, info) {
     data
   );
 
-  if (args.screenshot && args.screenshot !== true) {
-    const out = path.resolve(String(args.screenshot));
+  if (hasValue(args.screenshot)) {
+    const out = resolvePath(args.screenshot);
     fs.mkdirSync(path.dirname(out), { recursive: true });
     await page.screenshot({ path: out, fullPage: false });
     info.page.screenshot = out;
@@ -188,7 +173,7 @@ async function main() {
     playwright: playwright ? { found: true, source: playwright.source, package: playwright.package } : { found: false },
     chromium,
     playwrightCli: detectCli(),
-    mcp: probeMpc(),
+    mcp: probeMcp(),
     page: null,
     advice: [],
   };
@@ -240,6 +225,11 @@ async function main() {
       info.page = { error: String(err.message || err) };
       info.advice.push('Page inspection failed. Check the URL, the network, and try --headful to see the browser.');
     } finally {
+      if (info._context) {
+        try {
+          await info._context.close();
+        } catch (err) {}
+      }
       if (info._instance) {
         try {
           await info._instance.close();
@@ -253,6 +243,7 @@ async function main() {
   if (info.page && info.page.error) info.ok = false;
 
   delete info._instance;
+  delete info._context;
 
   if (args.json) {
     console.log(JSON.stringify(info, null, 2));
