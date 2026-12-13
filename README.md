@@ -165,6 +165,40 @@ What you should see: a new folder under `~/AI-Knowledge-Library/courses/`, one n
 summary, procedures, and a new row in `MASTER-LEARNING-INDEX.md`. A full worked assignment is in
 [`autonomous-course-learner/examples/example-course-assignment.md`](autonomous-course-learner/examples/example-course-assignment.md).
 
+## New capabilities
+
+Signed-in course access and a 5-minute Study Digest. Both use Python 3.8+. Install:
+
+```
+pip install playwright
+playwright install chromium
+```
+
+Run the commands from the `autonomous-course-learner/` skill folder.
+
+Sign-in sessions (you sign in yourself in the browser that opens):
+
+```
+python scripts/login_session.py login  --site NAME --url LOGIN_URL
+python scripts/login_session.py open   --site NAME --url LESSON_URL
+python scripts/login_session.py logout --site NAME
+```
+
+Study Digest (fill in the digest between the two commands):
+
+```
+python scripts/make_digest.py new --course "Course Name"
+python scripts/make_digest.py cards --course "Course Name"
+```
+
+Safety notes:
+
+- The scripts never ask for or store your password.
+- `.sessions/` holds live login cookies. Never commit or share it.
+- Use only your own accounts and enrolled courses, at human speed.
+- There is no stealth or CAPTCHA solving. If a site blocks automation, use an official export or
+  API, then pasted transcripts or notes, then a screen recording.
+
 ## What it will not do
 
 - No paywall, DRM, login-wall, captcha, geo-block or anti-bot bypass.

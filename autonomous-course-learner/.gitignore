@@ -9,6 +9,12 @@ profile-test/
 storageState*.json
 *.storage-state.json
 
+# Saved sign-in sessions hold live login cookies: never commit
+.sessions/
+
+# Generated study digests, flashcards and review schedules (local output)
+digests/
+
 # Temporary and OS files
 *.tmp
 *.tmp-*

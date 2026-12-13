@@ -1,6 +1,6 @@
 ---
 name: autonomous-course-learner
-description: Takes an online course from start to finish with a browser and saves the knowledge it learns. Use when the user asks to study, take, watch or complete a course, video series or learning playlist, to turn lessons into structured notes, or to build a shared knowledge library other agents can reuse. Covers curriculum discovery, captions and transcripts, permitted audio transcription, per-lesson notes, progress recovery and a permanent course knowledge folder with a master index. Does not bypass paywalls, DRM, logins or platform limits.
+description: Takes an online course from start to finish with a browser and saves the knowledge it learns. Use when the user asks to study, take, watch or complete a course, video series or learning playlist, to turn lessons into structured notes, or to build a shared knowledge library other agents can reuse. Also use for logging into a course site, signed-in course access, "summarize this course", a "study digest", "learn this in 5 minutes", flashcards or spaced repetition. Covers curriculum discovery, captions and transcripts, permitted audio transcription, per-lesson notes, progress recovery and a permanent course knowledge folder with a master index. Does not bypass paywalls, DRM, logins or platform limits.
 license: MIT
 compatibility: Needs browser automation (Playwright recommended, Playwright MCP or any equivalent), network access, and filesystem write access to a knowledge library folder outside the skill install directory. Audio transcription is optional (Whisper or faster-whisper).
 metadata:
@@ -19,7 +19,7 @@ lessons one by one, then synthesize and index**. You save progress after every l
 
 ## What this skill is not
 
-- It is not an agent, app, plugin or server. It is instructions plus three small helper scripts.
+- It is not an agent, app, plugin or server. It is instructions plus a few small helper scripts.
 - It does not download, crack or redistribute paid content.
 - It does not report a lesson as learned because playback started, or a course as complete when it
   is not.
@@ -45,9 +45,11 @@ Load one reference at a time, only when its phase starts.
 | Getting the teaching content | `references/video-understanding.md` |
 | Turning content into notes | `references/learning-methodology.md` |
 | Library, index, progress, recovery | `references/knowledge-management.md` |
+| Signing in to a course site | `references/authenticated-sessions.md` |
+| 5-minute Study Digest | `references/study-digest.md` |
 
 Templates: `templates/lesson-notes.md`, `templates/course-summary.md`,
-`templates/completion-report.md`. A full worked example task is in
+`templates/completion-report.md`, `templates/digest-template.md`. A full worked example task is in
 `examples/example-course-assignment.md`.
 
 ## Host capabilities you need
@@ -84,6 +86,20 @@ It reports which backends it found, whether a Chromium build is installed, and w
 contains (videos, caption tracks, transcript panels). Add `--json` for machine-readable output and
 `--screenshot out.png` to capture the page. If nothing is installed, tell the user the exact command
 in `README.md` under "Browser dependency" instead of guessing.
+
+## Signed-in course access
+
+When a course needs a login and there is no shared logged-in browser, read
+`references/authenticated-sessions.md`. The user runs this in their own terminal and signs in
+themselves:
+
+```
+python scripts/login_session.py login --site NAME --url LOGIN_URL
+```
+
+Then load lessons with `login_session.py open`. Never ask for, type or store a password. Use it only
+for courses the user owns or is enrolled in, one page at a time. If the site blocks automation,
+stop: use an official export or API, then pasted transcripts or notes, then a screen recording.
 
 ## Phase 0 - Check the library first
 
@@ -230,6 +246,22 @@ pending. Per-lesson recording during Phase 3 uses `--lesson` with `--lesson-stat
 4. Final answer to the user: 5-10 lines. Course, lessons processed / total / inaccessible, where the
    files are, the top capabilities acquired, and the gaps. Never claim full completion when lessons
    were inaccessible.
+
+## Study Digest (every course processed)
+
+After Phase 5, also produce a 5-minute digest. Follow `references/study-digest.md`: 600-800 words,
+big ideas, plain explanations, core process, glossary, a 15-minute practice task and exactly 5
+recall questions with hidden answers. Cite lesson or module numbers, mark gaps
+"(not covered in course)" and never invent content.
+
+```
+python scripts/make_digest.py new --course "Course Name"
+python scripts/make_digest.py cards --course "Course Name"
+```
+
+Run `new`, fill in the digest, then run `cards` to write the flashcards and the 1/3/7/14/30-day
+review schedule. Tell the user where the digest is. Without Python, fill
+`templates/digest-template.md` by hand and list the review dates.
 
 ## Honesty rules
 
