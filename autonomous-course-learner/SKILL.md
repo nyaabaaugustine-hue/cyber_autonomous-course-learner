@@ -90,8 +90,9 @@ in `README.md` under "Browser dependency" instead of guessing.
 ## Signed-in course access
 
 When a course needs a login and there is no shared logged-in browser, read
-`references/authenticated-sessions.md`. The user runs this in their own terminal and signs in
-themselves:
+`references/authenticated-sessions.md`. First choice is the browser the user is already signed in
+to, through Playwright MCP with `--extension`. Otherwise the user runs this in their own terminal
+and signs in themselves:
 
 ```
 python scripts/login_session.py login --site NAME --url LOGIN_URL
